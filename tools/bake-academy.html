@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>bake academy</title>
+<!-- genera assets/3d/academy-loghi.{json,bin}: lancia `node tools/bake_academy.js` (server locale attivo su 8767) -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { loadBadge, mats } from '../js/crest3d.js?v=29';
+import { buildAcademy } from '../js/academy-build.js?v=1';
+const M = mats();
+const [fc5, academy] = await Promise.all([loadBadge('../assets/logo/stemma-ufficiale.svg'), buildAcademy('../assets/logo/academy-sm-ferentino.svg', M, false, { seg: 5, bevelSeg: 0 })]);
+const chunks = [], logos = []; let off = 0;
+const push = (arr) => { const pad = (4 - off % 4) % 4; if (pad) { chunks.push(new Uint8Array(pad)); off += pad; } const at = off; chunks.push(new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength)); off += arr.byteLength; return at; };
+for (const [id, o] of [['fc5', fc5], ['academy', academy]]) {
+  o.object.updateMatrixWorld(true);
+  const by = {};
+  o.object.traverse(m => { if (!m.isMesh) return;
+    // normali morbide sulle curve (niente facce piatte sui bordi), nette sugli spigoli veri (oltre 35 gradi)
+    let g = toCreasedNormals(m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(), Math.PI * 35 / 180); g.applyMatrix4(m.matrixWorld);
+    const p = g.attributes.position.array, n = g.attributes.normal.array;
+    if (m.matrixWorld.determinant() < 0) for (let i = 0; i < p.length; i += 9) for (const a of [p, n]) for (let k = 0; k < 3; k++) { const t = a[i + 3 + k]; a[i + 3 + k] = a[i + 6 + k]; a[i + 6 + k] = t; }
+    (by[m.material.name] ||= []).push([p, n]); });
+  const parts = [];
+  const box = new THREE.Box3().setFromObject(o.object), mn = box.min, sz = box.getSize(new THREE.Vector3()), S = [sz.x, sz.y, sz.z].map(v => (v || 1) / 65535);
+  for (const [mat, list] of Object.entries(by)) {
+    const N = list.reduce((s, [p]) => s + p.length, 0), P = new Float32Array(N), Nn = new Float32Array(N); let k = 0;
+    for (const [p, n] of list) { P.set(p, k); Nn.set(n, k); k += p.length; }
+    // vertici uguali fusi (indice) + posizioni a 16 bit nel riquadro del logo + normali a 8 bit
+    const g0 = new THREE.BufferGeometry(); g0.setAttribute('position', new THREE.BufferAttribute(P, 3)); g0.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
+    const g = mergeVertices(g0, 1e-3), pp = g.attributes.position.array, nn = g.attributes.normal.array, V = pp.length / 3;
+    const Pq = new Uint16Array(pp.length), Nq = new Int8Array(nn.length);
+    for (let i = 0; i < pp.length; i++) { const ax = i % 3; Pq[i] = Math.round((pp[i] - [mn.x, mn.y, mn.z][ax]) / S[ax]); Nq[i] = Math.round(Math.max(-1, Math.min(1, nn[i])) * 127); }
+    const idx = g.index.array, I = V > 65535 ? new Uint32Array(idx) : new Uint16Array(idx);
+    parts.push({ mat, v: V, i: I.length, i32: V > 65535, p: push(Pq), q: push(Nq), x: push(I) });
+  }
+  logos.push({ id, height: o.height, min: [mn.x, mn.y, mn.z], scale: S, parts });
+  continue;
+  logos.push({ id, height: o.height, parts });
+}
+const bin = new Uint8Array(off); let o2 = 0; for (const c of chunks) { bin.set(c, o2); o2 += c.length; }
+let s = ''; for (let i = 0; i < bin.length; i += 32768) s += String.fromCharCode.apply(null, bin.subarray(i, i + 32768));
+window.BAKED = { header: { logos }, b64: btoa(s) };
+</script>

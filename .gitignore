@@ -1,0 +1,9 @@
+# chiave privata e certificato del server https locale (tools/serve_https.py): MAI su GitHub
+tools/.cert/
+
+# file di sistema
+.DS_Store
+node_modules/
+
+# font a pagamento (Gotham, Impact, ABC Bingo, Reey): non possono stare in un progetto pubblico, vedi README
+assets/fonts/
