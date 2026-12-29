@@ -1,7 +1,7 @@
 # Real Ferentino Calcio a 5 · sito di presentazione
 
 ## Scaricarlo e provarlo
-1. In alto su GitHub: pulsante verde **Code → Download ZIP**, poi estrai la cartella.
+1. Il progetto e' privato: serve l'invito (ognuno col suo account GitHub). Poi in alto: pulsante verde **Code → Download ZIP**, ed estrai la cartella.
    (Oppure: `git clone https://github.com/leosste021/ferentino-c5-sito.git`)
 2. Apri il Terminale **dentro la cartella** del sito e lancia:
    ```
@@ -11,11 +11,9 @@
    Serve il server: aperto con doppio clic su `index.html` il 3D e i dati non partono.
    Dal telefono (stessa rete Wi-Fi): `python3 tools/serve.py . 0.0.0.0 8767` e poi `http://<indirizzo del computer>:8767/`.
 
-## Font (non inclusi)
-Gotham, Impact, ABC Bingo e Reey sono font **a pagamento**: per licenza non possono stare in un progetto pubblico.
-Senza di loro il sito usa font sostitutivi simili. Chi ha la licenza (es. in Dopamina) copia i file in `assets/fonts/`
-con questi nomi: `Gotham-Book/BookItalic/Medium/Bold/Black` (.woff2 + .ttf/.otf), `Impact.woff2/.ttf`,
-`ABCBingo-Bold-Trial.woff2/.otf`, `Reey-Regular.woff2/.otf`. La cartella e' esclusa da git (`.gitignore`).
+## Font (inclusi: progetto PRIVATO)
+Gotham, Impact, ABC Bingo (versione Trial) e Reey sono font **a pagamento**: stanno in `assets/fonts/` solo perche' il
+progetto e' privato e lo vede il team. **Non rendere pubblico il progetto con i font dentro**: prima toglierli.
 
 ## Prima di modificare
 - Dopo ogni modifica a CSS/JS alza il numero `?v=` nel link del file in tutte le pagine `.html` (il browser non tiene vecchie copie).

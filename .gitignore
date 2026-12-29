@@ -5,5 +5,4 @@ tools/.cert/
 .DS_Store
 node_modules/
 
-# font a pagamento (Gotham, Impact, ABC Bingo, Reey): non possono stare in un progetto pubblico, vedi README
-assets/fonts/
+# i font (a pagamento) SONO inclusi: il progetto e' PRIVATO. Se un giorno diventa pubblico vanno tolti (vedi README)
